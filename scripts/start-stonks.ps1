@@ -1,7 +1,7 @@
 param(
   [int] $Port = 8802,
-  [string] $StateDir = "E:\Projects\Stonks\scratch\stonks",
-  [string] $FinnhubTokenFile = "E:\Projects\Stonks\finnhub-oauth.txt",
+  [string] $StateDir = "",
+  [string] $FinnhubTokenFile = "",
   [string] $IdunnRudpHealth = "127.0.0.1:17870",
   [string] $IdunnDaemon = "stonks",
   [string] $IdunnHealthContract = "stonks.cultnet-rudp-market-health",
@@ -12,6 +12,12 @@ param(
 $ErrorActionPreference = "Stop"
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
+if ([string]::IsNullOrWhiteSpace($StateDir)) {
+  $StateDir = Join-Path $repoRoot "scratch\stonks"
+}
+if ([string]::IsNullOrWhiteSpace($FinnhubTokenFile)) {
+  $FinnhubTokenFile = Join-Path $repoRoot "finnhub-oauth.txt"
+}
 $scriptPath = Join-Path $repoRoot "src\stonks-daemon.cjs"
 $pidPath = Join-Path $StateDir "stonks.pid"
 $outLog = Join-Path $StateDir "stonks.out.log"
@@ -30,7 +36,9 @@ if (Test-Path $pidPath) {
   Remove-Item -LiteralPath $pidPath -Force
 }
 
-$env:NODE_PATH = "E:\Projects\CultLib\packages"
+if ([string]::IsNullOrWhiteSpace($env:NODE_PATH)) {
+  $env:NODE_PATH = Join-Path (Split-Path -Parent $repoRoot) "CultLib\packages"
+}
 $env:STONKS_FINNHUB_TOKEN_FILE = $FinnhubTokenFile
 $args = @(
   $scriptPath,

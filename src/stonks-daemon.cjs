@@ -1024,9 +1024,6 @@ function logRequest(entry) {
   };
   recentRequests.push(record);
   while (recentRequests.length > 80) recentRequests.shift();
-  trackCultCacheWrite("persist request event", async () => {
-    await cultCache.put(requestEventDocument, id, record);
-  });
 }
 
 function loadRecentRequestsFromCultCache() {
